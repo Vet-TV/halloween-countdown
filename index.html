@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Halloween 2026 - Retro Spooky Broadcast</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Creepster&family=Orbitron:wght@700&family=Poppins:wght@400;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --halloween-orange: #ff7518;
+            --ghostly-purple: #8833ff;
+            --disney-lime: #32ff00;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body, html {
+            height: 100%;
+            background-color: #050505;
+            color: #ffffff;
+            font-family: 'Poppins', sans-serif;
+            overflow: hidden;
+        }
+
+        /* --- BACKGROUND LAYERS --- */
+        .background-image {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), 
+                        url('https://images.unsplash.com/photo-1509248961158-e54f6934749c?q=80&w=2000');
+            background-size: cover;
+            background-position: center;
+            filter: contrast(120%) saturate(80%) sepia(20%);
+            z-index: -3;
+        }
+
+        /* 80s CRT Scanline Effect */
+        .scanlines {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(
+                rgba(18, 16, 16, 0) 50%, 
+                rgba(0, 0, 0, 0.1) 50%
+            ), linear-gradient(
+                90deg, 
+                rgba(255, 0, 0, 0.03), 
+                rgba(0, 255, 0, 0.01), 
+                rgba(0, 0, 255, 0.03)
+            );
+            background-size: 100% 4px, 3px 100%;
+            z-index: 10;
+            pointer-events: none;
+        }
+
+        /* Animated Fog */
+        .fog-container {
+            position: fixed;
+            width: 100%; height: 100%;
+            overflow: hidden;
+            z-index: -1;
+            opacity: 0.4;
+        }
+        .fog {
+            position: absolute;
+            width: 200%; height: 100%;
+            background: url('https://raw.githubusercontent.com/atunnecliffe/fog-animation/master/fog1.png');
+            background-repeat: repeat-x;
+            animation: fogMove 60s linear infinite;
+        }
+
+        @keyframes fogMove {
+            from { transform: translateX(0); }
+            to { transform: translateX(-50%); }
+        }
+
+        /* --- MAIN UI --- */
+        .countdown-wrapper {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 5;
+            position: relative;
+        }
+
+        .broadcast-card {
+            background: rgba(10, 5, 20, 0.85);
+            padding: 4rem;
+            border: 4px double var(--halloween-orange);
+            border-radius: 10px;
+            box-shadow: 0 0 50px rgba(0,0,0,1), 0 0 20px var(--ghostly-purple);
+            text-align: center;
+            backdrop-filter: blur(5px);
+        }
+
+        h1 {
+            font-family: 'Creepster', system-ui;
+            font-size: 5rem;
+            color: var(--halloween-orange);
+            text-shadow: 4px 4px 0px #000, 0 0 20px var(--halloween-orange);
+            margin-bottom: 2rem;
+            letter-spacing: 5px;
+        }
+
+        .timer-grid {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .time-block {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .number {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 5rem;
+            background: #000;
+            padding: 1rem;
+            border-radius: 5px;
+            border-bottom: 4px solid var(--disney-lime);
+            color: #fff;
+            min-width: 140px;
+        }
+
+        .label {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            margin-top: 0.5rem;
+            color: var(--disney-lime);
+            font-weight: bold;
+            letter-spacing: 3px;
+        }
+
+        /* --- INTERACTION OVERLAY --- */
+        #overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: #000;
+            z-index: 100;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+        }
+
+        #overlay h2 {
+            font-family: 'Creepster', cursive;
+            font-size: 3rem;
+            color: var(--halloween-orange);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.3; }
+            100% { opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Overlay to enable audio (Browser requirement) -->
+    <div id="overlay" onclick="startSpookiness()">
+        <h2>CLICK TO ENTER... IF YOU DARE</h2>
+    </div>
+
+    <!-- Background Elements -->
+    <div class="background-image"></div>
+    <div class="scanlines"></div>
+    <div class="fog-container">
+        <div class="fog"></div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="countdown-wrapper">
+        <div class="broadcast-card">
+            <h1>Something Wicked Comes...</h1>
+            <div class="timer-grid">
+                <div class="time-block">
+                    <span class="number" id="days">00</span>
+                    <span class="label">Days</span>
+                </div>
+                <div class="time-block">
+                    <span class="number" id="hours">00</span>
+                    <span class="label">Hours</span>
+                </div>
+                <div class="time-block">
+                    <span class="number" id="minutes">00</span>
+                    <span class="label">Mins</span>
+                </div>
+                <div class="time-block">
+                    <span class="number" id="seconds">00</span>
+                    <span class="label">Secs</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Audio Elements (Using royalty-free sounds) -->
+    <!-- Sound 1: Ambient Wind/Organ -->
+    <audio id="bg-audio" loop>
+        <source src="https://www.soundjay.com/nature/sounds/wind-howl-01.mp3" type="audio/mpeg">
+    </audio>
+    <!-- Sound 2: Creaky Door -->
+    <audio id="creak-audio">
+        <source src="https://www.soundjay.com/mechanical/sounds/door-creak-02.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        // Start Audio and Hide Overlay
+        function startSpookiness() {
+            document.getElementById('overlay').style.display = 'none';
+            document.getElementById('bg-audio').volume = 0.5;
+            document.getElementById('bg-audio').play();
+            document.getElementById('creak-audio').play();
+        }
+
+        // Countdown Logic
+        const targetDate = new Date("Oct 31, 2026 00:00:00").getTime();
+
+        function updateCountdown() {
+            const now = new Date().getTime();
+            const diff = targetDate - now;
+
+            if (diff <= 0) {
+                document.querySelector(".broadcast-card").innerHTML = "<h1>IT IS HERE</h1>";
+                return;
+            }
+
+            const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const h = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const m = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            const s = Math.floor((diff % (1000 * 60)) / 1000);
+
+            document.getElementById("days").innerText = String(d).padStart(2, '0');
+            document.getElementById("hours").innerText = String(h).padStart(2, '0');
+            document.getElementById("minutes").innerText = String(m).padStart(2, '0');
+            document.getElementById("seconds").innerText = String(s).padStart(2, '0');
+        }
+
+        setInterval(updateCountdown, 1000);
+        updateCountdown();
+    </script>
+</body>
+</html>
